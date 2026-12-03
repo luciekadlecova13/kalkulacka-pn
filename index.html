@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kolik ti přijde v nemoci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: single narrow column — guide first, calculator as the centrepiece, CTA last. */
+:root{
+  --bg:#F2EAE1; --surface:#FBF7F3; --ink:#003C53; --body:#5C5A52;
+  --olive:#706F35; --olive-lt:#ADAA76; --line:rgba(0,60,83,.14);
+  --warn:#8C3A2B; --warn-bg:rgba(140,58,43,.1);
+  --display:'Montserrat',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#06212D; --surface:#0C2F3E; --ink:#EAF3F7; --body:#B9C9D1;
+  --olive:#C3C089; --olive-lt:#8E8C56; --line:rgba(234,243,247,.16);
+  --warn:#E8927F; --warn-bg:rgba(232,146,127,.15); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#06212D; --surface:#0C2F3E; --ink:#EAF3F7; --body:#B9C9D1;
+  --olive:#C3C089; --olive-lt:#8E8C56; --line:rgba(234,243,247,.16);
+  --warn:#E8927F; --warn-bg:rgba(232,146,127,.15); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font-family:var(--display);
+  font-weight:500;line-height:1.55;font-size:16px}
+.wrap{max-width:640px;margin:0 auto;padding-block:40px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,7vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.025em;
+  color:var(--ink);margin:0;text-wrap:balance}
+.lede{color:var(--olive);font-weight:600;font-size:17px;margin:14px 0 0}
+.rule{height:4px;width:68px;background:var(--olive);margin:28px 0}
+h2{font-size:21px;font-weight:800;color:var(--ink);margin:38px 0 12px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+b,strong{color:var(--ink);font-weight:700}
+ol{margin:0;padding-left:22px}
+ol li{margin-bottom:14px}
+ol li::marker{color:var(--olive);font-weight:800}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:22px;margin-top:22px}
+label{display:block;font-weight:700;color:var(--ink);font-size:14px;
+  letter-spacing:.02em;margin-bottom:8px}
+.hint{font-weight:500;color:var(--body);font-size:13px;letter-spacing:0}
+input[type=number]{width:100%;font:inherit;font-weight:700;font-size:19px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+input[type=number]:focus-visible,button:focus-visible{outline:3px solid var(--olive-lt);outline-offset:2px}
+.field+.field{margin-top:20px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-width:92px;font:inherit;font-weight:700;font-size:15px;
+  padding:12px 10px;border-radius:9px;cursor:pointer;
+  background:var(--bg);color:var(--body);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.big{font-size:clamp(38px,11vw,54px);font-weight:800;color:var(--ink);line-height:1;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big.zero{color:var(--warn)}
+.cap{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--olive);margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.row>div{min-width:0;flex:1 1 180px}
+.sm{font-size:26px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.note{background:rgba(173,170,118,.2);border-left:4px solid var(--olive);
+  padding:14px 16px;border-radius:0 9px 9px 0;font-size:15px;margin-top:22px}
+.alert{margin-top:16px;padding:16px 18px;border-radius:0 9px 9px 0;
+  background:var(--warn-bg);border-left:4px solid var(--warn);font-size:15px;line-height:1.5}
+.alert[hidden]{display:none!important}
+.alert .mark{font-weight:800;color:var(--warn)}
+.alert b{color:var(--warn)}
+.cta{background:var(--ink);color:var(--bg);border-radius:14px;padding:26px;margin-top:34px}
+#lead{margin-top:20px}
+.flab{display:block;color:rgba(242,234,225,.9);font-weight:700;font-size:13px;
+  letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+#tel{width:100%;font:inherit;font-weight:700;font-size:19px;color:#003C53;
+  background:#FBF7F3;border:2px solid transparent;border-radius:9px;padding:13px 14px}
+#tel:focus-visible,#send:focus-visible,#souhlas:focus-visible{outline:3px solid var(--olive-lt);outline-offset:2px}
+#tel[aria-invalid="true"]{border-color:#E8927F}
+.chk{display:flex;gap:11px;align-items:flex-start;margin-top:14px;
+  color:rgba(242,234,225,.86);font-size:13.5px;line-height:1.45;cursor:pointer}
+.chk input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--olive-lt);cursor:pointer}
+#send{width:100%;margin-top:16px;font:inherit;font-weight:800;font-size:17px;
+  color:#003C53;background:#ADAA76;border:0;border-radius:9px;padding:15px;cursor:pointer}
+#send[disabled]{opacity:.55;cursor:default}
+.fstat{min-height:1px;margin:12px 0 0;font-size:14px;font-weight:700;color:#CFE6A8}
+.fstat.err{color:#F3B4A4}
+.alt{margin-top:18px;font-size:14px}
+:root[data-theme="dark"] .flab,:root[data-theme="dark"] .chk{color:rgba(6,33,45,.86)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flab,
+  :root:not([data-theme="light"]) .chk{color:rgba(6,33,45,.86)}}
+.cta h2{color:var(--bg);margin:0 0 10px}
+.cta p{color:rgba(242,234,225,.86)}
+:root[data-theme="dark"] .cta p{color:rgba(6,33,45,.82)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cta p{color:rgba(6,33,45,.82)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cta{color:#06212D}}
+:root[data-theme="dark"] .cta{color:#06212D}
+.handle{display:inline-block;font-weight:800;font-size:18px;margin-top:6px}
+.book{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:22px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.qr{flex:0 0 136px;width:136px;color:var(--ink);line-height:0}
+.qr svg{width:100%;height:auto;display:block}
+.bookTxt{flex:1 1 260px;min-width:0}
+.bookTxt h2{margin:0 0 8px;font-size:19px}
+.bookTxt p{font-size:15px;margin:0 0 14px}
+.btn{display:inline-block;background:var(--olive);color:var(--surface);text-decoration:none;
+  font-weight:800;font-size:16px;padding:13px 22px;border-radius:9px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.qrhint{font-size:12.5px;opacity:.75;margin:12px 0 0!important}
+.fine{font-size:12.5px;line-height:1.5;color:var(--body);opacity:.8;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Kolik ti přijde,<br>když nemůžeš do práce?</h1>
+  <p class="lede">Najdi si dvě čísla ve vlastní smlouvě a spočítej si to. Pět minut.</p>
+  <div class="rule"></div>
+
+  <h2>Kde to najdeš</h2>
+  <ol>
+    <li><b>Smlouva.</b> Papírová složka nebo e-mail od pojišťovny z doby sjednání.</li>
+    <li><b>Správný řádek.</b> V seznamu sjednaných rizik hledej <b>PN</b>, <b>pracovní neschopnost</b> nebo <b>pojištění pracovní neschopnosti</b>. Zkontroluj, jestli kryje nemoc i úraz — některé pojišťovny mají pracovní úrazy automaticky, jiné je nabízejí zvlášť.</li>
+    <li><b>Dvě čísla, ne jedno.</b> <b>Denní dávku</b> a <b>karenční dobu</b> — tedy od kolikátého dne se vůbec začne platit. To druhé zná málokdo a rozhoduje o všem.</li>
+  </ol>
+
+  <div class="note">
+    <p><b>Nemáš smlouvu po ruce?</b></p>
+    <p>Nejrychlejší je klientský portál pojišťovny — smlouva i pojistné podmínky bývají ke stažení v sekci s dokumenty.</p>
+    <p style="margin-bottom:0">Když se do portálu nedostaneš, zavolej na infolinku. Ověří tě přes rodné číslo a smlouvu ti pošlou na e-mail, který u nich máš vedený. Pokud je zastaralý, rovnou si ho nech změnit.</p>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>Zaměstnanec, nebo OSVČ? <span class="hint">— tohle mění úplně všechno</span></label>
+      <div class="seg" id="status">
+        <button type="button" data-s="0" aria-pressed="true">Zaměstnanec</button>
+        <button type="button" data-s="1">OSVČ</button>
+      </div>
+      <p class="hint" id="empnote" style="margin:9px 0 0">Část výpadku ti pokryje náhrada mzdy od zaměstnavatele a poté nemocenská ze systému. Tahle pojistka to doplňuje — posuzuje se tedy spolu s tím, co dostaneš od státu.</p>
+      <div class="alert" id="alert" hidden>
+        <span class="mark">⚠ Jsi OSVČ.</span><br>
+        Nemocenské pojištění OSVČ je <b>dobrovolné</b>. Pokud si ho neplatíš, ze systému nedostaneš nic a tahle pojistka je jediné, co ti přijde.<br><br>
+        A zároveň ti při nemoci běží dál odvody i náklady podnikání. <b>Samotná denní dávka proto nestačí na to, aby sis odpověděla, jestli to máš dobře.</b> Ozvi se mi, projdeme to spolu.
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="davka">Denní dávka <span class="hint">— kolik máš ve smlouvě za den</span></label>
+      <input type="number" id="davka" value="500" min="0" step="10" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label>Karenční doba <span class="hint">— od kolikátého dne se plní</span></label>
+      <div class="seg" id="karence">
+        <button type="button" data-k="15">od 15. dne</button>
+        <button type="button" data-k="29" aria-pressed="true">od 29. dne</button>
+        <button type="button" data-k="60">od 60. dne</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Zpětně, nebo ne? <span class="hint">— bývá to ve smlouvě u karenční doby</span></label>
+      <div class="seg" id="zpetne">
+        <button type="button" data-z="0" aria-pressed="true">Nezpětně</button>
+        <button type="button" data-z="1">Zpětně</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="dny">Jak dlouho by nemoc trvala <span class="hint">— ve dnech, maximálně 365</span></label>
+      <input type="number" id="dny" value="90" min="1" max="365" step="1" inputmode="numeric">
+    </div>
+
+    <div class="field">
+      <label for="vydaje">Jaké jsou tvoje měsíční výdaje, které potřebuješ pokrýt? <span class="hint">— nepovinné, pro srovnání</span></label>
+      <input type="number" id="vydaje" value="35000" min="0" step="1000" inputmode="numeric">
+      <p class="hint" style="margin:9px 0 0">Nevíš to z hlavy? Napiš mi a pošlu ti přehledný formulář, ve kterém si výdaje sepíšeš.</p>
+    </div>
+
+    <div class="out">
+      <div class="cap">Celkem ti přijde</div>
+      <div class="big" id="total">0 Kč</div>
+      <p id="vysvetleni" style="margin-top:10px"></p>
+
+      <div class="row">
+        <div>
+          <div class="cap">Měsíčně z pojistky</div>
+          <div class="sm" id="mesicne">0 Kč</div>
+        </div>
+        <div>
+          <div class="cap" id="gapcap">Měsíčně ti chybí</div>
+          <div class="sm" id="gap">0 Kč</div>
+        </div>
+      </div>
+
+      <div class="note" id="tip"></div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <h2>Chceš to projít se mnou?</h2>
+    <p>Nech mi číslo a napíšu ti SMS, kdy se ti to hodí. Nevolám bez domluvy a nic ti nenabízím — jen ti řeknu, co ten tvůj výsledek znamená.</p>
+
+    <form id="lead" novalidate>
+      <label class="flab" for="tel">Telefon</label>
+      <input type="tel" id="tel" name="tel" inputmode="tel" autocomplete="tel"
+             placeholder="+420 777 123 456" required>
+
+      <label class="chk">
+        <input type="checkbox" id="souhlas" required>
+        <span>Souhlasím, aby mě Lucie Kadlecová kontaktovala na tomto čísle
+          za účelem konzultace výpočtu.</span>
+      </label>
+
+      <button type="submit" id="send">Poslat číslo</button>
+      <p class="fstat" id="fstat" role="status" aria-live="polite"></p>
+    </form>
+
+    <p class="alt">Radši bez čísla? Napiš mi na Instagramu — <span class="handle">@s_mamou_ve_vate</span></p>
+  </div>
+
+
+  <div class="book">
+    <div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" fill="currentColor" role="img" aria-label="QR kod na web luciekadlecova.cz"><rect x="2" y="2" width="7" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="17" y="2" width="4" height="1"/><rect x="24" y="2" width="7" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="10" y="3" width="5" height="1"/><rect x="18" y="3" width="4" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="3" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="10" y="4" width="2" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="17" y="4" width="2" height="1"/><rect x="21" y="4" width="2" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="26" y="4" width="3" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="11" y="5" width="3" height="1"/><rect x="18" y="5" width="2" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="26" y="5" width="3" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="3" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="5" height="1"/><rect x="16" y="6" width="3" height="1"/><rect x="20" y="6" width="2" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="26" y="6" width="3" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="17" y="7" width="2" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="30" y="7" width="1" height="1"/><rect x="2" y="8" width="7" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="22" y="8" width="1" height="1"/><rect x="24" y="8" width="7" height="1"/><rect x="13" y="9" width="3" height="1"/><rect x="17" y="9" width="2" height="1"/><rect x="21" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="5" y="10" width="6" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="15" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="26" y="10" width="1" height="1"/><rect x="28" y="10" width="3" height="1"/><rect x="2" y="11" width="3" height="1"/><rect x="6" y="11" width="2" height="1"/><rect x="10" y="11" width="6" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="25" y="11" width="2" height="1"/><rect x="28" y="11" width="2" height="1"/><rect x="3" y="12" width="2" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="11" y="12" width="5" height="1"/><rect x="17" y="12" width="2" height="1"/><rect x="22" y="12" width="1" height="1"/><rect x="24" y="12" width="2" height="1"/><rect x="28" y="12" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="4" y="13" width="4" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="14" y="13" width="2" height="1"/><rect x="18" y="13" width="3" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="27" y="13" width="1" height="1"/><rect x="30" y="13" width="1" height="1"/><rect x="2" y="14" width="2" height="1"/><rect x="6" y="14" width="4" height="1"/><rect x="12" y="14" width="4" height="1"/><rect x="17" y="14" width="2" height="1"/><rect x="21" y="14" width="2" height="1"/><rect x="24" y="14" width="2" height="1"/><rect x="30" y="14" width="1" height="1"/><rect x="2" y="15" width="3" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="9" y="15" width="8" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="20" y="15" width="1" height="1"/><rect x="23" y="15" width="2" height="1"/><rect x="26" y="15" width="5" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="6" y="16" width="4" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="20" y="16" width="3" height="1"/><rect x="24" y="16" width="2" height="1"/><rect x="28" y="16" width="1" height="1"/><rect x="30" y="16" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="6" y="17" width="2" height="1"/><rect x="9" y="17" width="1" height="1"/><rect x="11" y="17" width="2" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="22" y="17" width="5" height="1"/><rect x="28" y="17" width="1" height="1"/><rect x="30" y="17" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="6" y="18" width="4" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="22" y="18" width="1" height="1"/><rect x="27" y="18" width="1" height="1"/><rect x="2" y="19" width="3" height="1"/><rect x="7" y="19" width="1" height="1"/><rect x="11" y="19" width="2" height="1"/><rect x="15" y="19" width="2" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="20" y="19" width="3" height="1"/><rect x="26" y="19" width="1" height="1"/><rect x="28" y="19" width="2" height="1"/><rect x="2" y="20" width="3" height="1"/><rect x="7" y="20" width="4" height="1"/><rect x="12" y="20" width="2" height="1"/><rect x="17" y="20" width="1" height="1"/><rect x="21" y="20" width="1" height="1"/><rect x="23" y="20" width="2" height="1"/><rect x="27" y="20" width="1" height="1"/><rect x="30" y="20" width="1" height="1"/><rect x="2" y="21" width="2" height="1"/><rect x="5" y="21" width="3" height="1"/><rect x="9" y="21" width="1" height="1"/><rect x="11" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="22" y="21" width="7" height="1"/><rect x="2" y="22" width="3" height="1"/><rect x="7" y="22" width="4" height="1"/><rect x="15" y="22" width="5" height="1"/><rect x="22" y="22" width="8" height="1"/><rect x="10" y="23" width="2" height="1"/><rect x="14" y="23" width="1" height="1"/><rect x="16" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="22" y="23" width="1" height="1"/><rect x="26" y="23" width="2" height="1"/><rect x="2" y="24" width="7" height="1"/><rect x="10" y="24" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="16" y="24" width="1" height="1"/><rect x="20" y="24" width="3" height="1"/><rect x="24" y="24" width="1" height="1"/><rect x="26" y="24" width="2" height="1"/><rect x="2" y="25" width="1" height="1"/><rect x="8" y="25" width="1" height="1"/><rect x="10" y="25" width="2" height="1"/><rect x="13" y="25" width="2" height="1"/><rect x="16" y="25" width="2" height="1"/><rect x="19" y="25" width="1" height="1"/><rect x="21" y="25" width="2" height="1"/><rect x="26" y="25" width="1" height="1"/><rect x="2" y="26" width="1" height="1"/><rect x="4" y="26" width="3" height="1"/><rect x="8" y="26" width="1" height="1"/><rect x="10" y="26" width="1" height="1"/><rect x="12" y="26" width="5" height="1"/><rect x="18" y="26" width="1" height="1"/><rect x="21" y="26" width="7" height="1"/><rect x="2" y="27" width="1" height="1"/><rect x="4" y="27" width="3" height="1"/><rect x="8" y="27" width="1" height="1"/><rect x="10" y="27" width="6" height="1"/><rect x="19" y="27" width="1" height="1"/><rect x="22" y="27" width="2" height="1"/><rect x="25" y="27" width="1" height="1"/><rect x="29" y="27" width="1" height="1"/><rect x="2" y="28" width="1" height="1"/><rect x="4" y="28" width="3" height="1"/><rect x="8" y="28" width="1" height="1"/><rect x="12" y="28" width="2" height="1"/><rect x="17" y="28" width="1" height="1"/><rect x="19" y="28" width="2" height="1"/><rect x="23" y="28" width="1" height="1"/><rect x="25" y="28" width="2" height="1"/><rect x="28" y="28" width="3" height="1"/><rect x="2" y="29" width="1" height="1"/><rect x="8" y="29" width="1" height="1"/><rect x="12" y="29" width="2" height="1"/><rect x="15" y="29" width="1" height="1"/><rect x="17" y="29" width="1" height="1"/><rect x="20" y="29" width="1" height="1"/><rect x="25" y="29" width="1" height="1"/><rect x="27" y="29" width="2" height="1"/><rect x="30" y="29" width="1" height="1"/><rect x="2" y="30" width="7" height="1"/><rect x="10" y="30" width="1" height="1"/><rect x="12" y="30" width="1" height="1"/><rect x="14" y="30" width="2" height="1"/><rect x="20" y="30" width="3" height="1"/><rect x="26" y="30" width="2" height="1"/></svg></div>
+    <div class="bookTxt">
+      <h2>Pojďme se potkat osobně nebo online</h2>
+      <p>Vyber si termín, který ti sedne. Schůzka je nezávazná, zdarma a nic u ní nepodepisuješ.</p>
+      <a class="btn" href="https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ2_ApRHSV7LAFCxhdq-U3-3OXaFIbUl4JSuYkY3thBE15sEEw-cJS4ScZICo_UGvNStGfN2hozv?utm_source=kalkulacka&amp;utm_medium=web&amp;utm_content=pn">Vybrat termín &rarr;</a>
+      <p class="qrhint">QR vede na můj web <b>luciekadlecova.cz</b>, kde najdeš víc.</p>
+    </div>
+  </div>
+
+  <p class="fine">Obecná informace, ne individuální poradenství. Konkrétní podmínky se liší podle pojišťovny a smlouvy — vždy si je ověř ve své smluvní dokumentaci. Výpočet počítá s tím, že „plnění od&nbsp;X.&nbsp;dne“ znamená proplacené dny od X. dne včetně. U vyšších denních dávek může pojišťovna při plnění vyžadovat doložení příjmu a plnit jen do jeho výše.<br><br>Lucie Kadlecová · Finance s láskou a rozumem</p>
+
+</div>
+
+<script>
+(function(){
+  var K = 29, Z = 0, S = 0;
+  var el = function(id){ return document.getElementById(id); };
+  var czk = function(n){
+    return Math.round(n).toLocaleString('cs-CZ').replace(/ /g,' ') + ' Kč';
+  };
+  var dayWord = function(n){
+    if (n === 1) return '1 den';
+    if (n >= 2 && n <= 4) return n + ' dny';
+    return n + ' dní';
+  };
+
+  function seg(wrapId, attr, set){
+    var w = el(wrapId);
+    w.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      Array.prototype.forEach.call(w.querySelectorAll('button'), function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      set(parseInt(b.getAttribute(attr), 10));
+      calc();
+    });
+  }
+  seg('karence','data-k', function(v){ K = v; });
+  seg('zpetne','data-z', function(v){ Z = v; });
+  seg('status','data-s', function(v){ S = v; });
+
+  function calc(){
+    var davka = Math.max(0, Number(el('davka').value) || 0);
+    var dny   = Math.min(365, Math.max(0, Number(el('dny').value) || 0));
+    var vyd   = Math.max(0, Number(el('vydaje').value) || 0);
+
+    var placene;
+    if (dny < K) placene = 0;
+    else placene = Z ? dny : (dny - K + 1);
+
+    var total   = placene * davka;
+    var mesicne = davka * 30;
+
+    var t = el('total');
+    t.textContent = czk(total);
+    t.classList.toggle('zero', total === 0);
+
+    el('mesicne').textContent = czk(mesicne);
+
+    var gap = vyd - mesicne;
+    el('gapcap').textContent = gap >= 0 ? 'Měsíčně ti chybí' : 'Měsíčně ti zbyde';
+    el('gap').textContent = czk(Math.abs(gap));
+
+    var v = el('vysvetleni');
+    if (placene === 0){
+      v.innerHTML = 'Nemoc trvala kratší dobu, než je karenční doba. <b>Pojišťovna neplatí nic.</b>';
+    } else if (Z){
+      v.innerHTML = 'Nemoc přesáhla karenční dobu, takže se platí <b>zpětně od prvního dne</b> — ' +
+                    dayWord(placene) + '.';
+    } else {
+      v.innerHTML = 'Platí se až od ' + K + '. dne, takže <b>' + dayWord(placene) +
+                    '</b>. Prvních ' + dayWord(K - 1) + ' propadne.';
+    }
+
+    el('alert').hidden = (S !== 1);
+    el('empnote').hidden = (S !== 0);
+
+    var tip = el('tip');
+    if (placene === 0){
+      tip.innerHTML = 'Tohle je ten případ, kvůli kterému se karenční doba vyplatí znát. ' +
+        'Běžná nemoc trvá kratší dobu než většina karenčních lhůt — a pojistka v ní nedělá nic.';
+    } else if (!Z){
+      var ztrata = (K - 1) * davka;
+      tip.innerHTML = 'Se stejnou dávkou, ale <b>zpětným</b> plněním dostaneš o ' +
+        czk(ztrata) + ' víc. Zpětné plnění ale bývá dražší — otázka tedy není, co je lepší, ale jestli ti ten rozdíl stojí za vyšší pojistné.';
+    } else {
+      tip.innerHTML = 'Zpětné plnění ti doplatí i dny od začátku, jakmile nemoc překročí karenční dobu. ' +
+        'Platíš za to ale vyšší pojistné — vyplatí se porovnat, o kolik.';
+    }
+  }
+
+  ['davka','dny','vydaje'].forEach(function(id){
+    el(id).addEventListener('input', calc);
+  });
+  calc();
+})();
+
+/* ---- Odeslani odpovedi do Google tabulky -------------------------------
+   Adresa Apps Script nasazeni. Kdyz nasadis znovu pod jinou adresou,
+   prepis jen tenhle jediny radek.                                         */
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw6FqIDHtF_mpmh9wuoMM0PJCPoF47VIblIuyu98WSGOhJk1H_xjCWNdynFwX3TivvI/exec';
+
+(function(){
+  var f = document.getElementById('lead');
+  if (!f) return;
+  var tel = document.getElementById('tel');
+  var ok  = document.getElementById('souhlas');
+  var btn = document.getElementById('send');
+  var st  = document.getElementById('fstat');
+
+  function say(msg, isErr){
+    st.textContent = msg;
+    st.className = 'fstat' + (isErr ? ' err' : '');
+  }
+
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var cislo = tel.value.replace(/\s+/g,'');
+    var jenCislice = cislo.replace(/^\+/,'');
+
+    if (jenCislice.length < 9 || /[^0-9]/.test(jenCislice)) {
+      tel.setAttribute('aria-invalid','true');
+      say('Zkontroluj prosím číslo — vypadá to na překlep.', true);
+      tel.focus();
+      return;
+    }
+    tel.removeAttribute('aria-invalid');
+
+    if (!ok.checked) {
+      say('Bez souhlasu ti číslo uložit nemůžu.', true);
+      ok.focus();
+      return;
+    }
+
+    if (ENDPOINT.indexOf('https://') !== 0) {
+      say('Formulář zatím není propojený. Napiš mi na Instagramu.', true);
+      return;
+    }
+
+    btn.disabled = true;
+    say('Posílám…');
+
+    /* precte vybrane tlacitko ve skupine */
+    function vybrano(idSkupiny){
+      var b = document.querySelector('#' + idSkupiny + ' button[aria-pressed="true"]');
+      return b ? b.textContent.trim() : '';
+    }
+    function hodnota(id){
+      var x = document.getElementById(id);
+      return x ? x.value : '';
+    }
+    function text(id){
+      var x = document.getElementById(id);
+      return x ? x.textContent.trim() : '';
+    }
+
+    var body = new URLSearchParams({
+      tel:       cislo,
+      status:    vybrano('status'),
+      karence:   vybrano('karence'),
+      zpetne:    vybrano('zpetne'),
+      davka:     hodnota('davka'),
+      dny:       hodnota('dny'),
+      vydaje:    hodnota('vydaje'),
+      celkem:    text('total'),
+      mesicne:   text('mesicne'),
+      chybi:     text('gap'),
+      kdy:       new Date().toISOString()
+    });
+
+    fetch(ENDPOINT, { method:'POST', body: body })
+      .then(function(){
+        f.reset();
+        say('Díky, mám to. Ozvu se ti SMS.');
+        btn.disabled = false;
+      })
+      .catch(function(){
+        say('Odeslání se nepovedlo. Napiš mi prosím na Instagramu.', true);
+        btn.disabled = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
