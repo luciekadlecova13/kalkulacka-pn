@@ -75,10 +75,10 @@ input[type=number]:focus-visible,button:focus-visible{outline:3px solid var(--ol
 #lead{margin-top:20px}
 .flab{display:block;color:rgba(242,234,225,.9);font-weight:700;font-size:13px;
   letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
-#tel{width:100%;font:inherit;font-weight:700;font-size:19px;color:#003C53;
+#tel,#jmeno{width:100%;font:inherit;font-weight:700;font-size:19px;color:#003C53;
   background:#FBF7F3;border:2px solid transparent;border-radius:9px;padding:13px 14px}
-#tel:focus-visible,#send:focus-visible,#souhlas:focus-visible{outline:3px solid var(--olive-lt);outline-offset:2px}
-#tel[aria-invalid="true"]{border-color:#E8927F}
+#tel:focus-visible,#jmeno:focus-visible,#send:focus-visible,#souhlas:focus-visible{outline:3px solid var(--olive-lt);outline-offset:2px}
+#tel[aria-invalid="true"],#jmeno[aria-invalid="true"]{border-color:#E8927F}
 .chk{display:flex;gap:11px;align-items:flex-start;margin-top:14px;
   color:rgba(242,234,225,.86);font-size:13.5px;line-height:1.45;cursor:pointer}
 .chk input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--olive-lt);cursor:pointer}
@@ -206,7 +206,11 @@ input[type=number]:focus-visible,button:focus-visible{outline:3px solid var(--ol
     <p>Nech mi číslo a napíšu ti SMS, kdy se ti to hodí. Nevolám bez domluvy a nic ti nenabízím — jen ti řeknu, co ten tvůj výsledek znamená.</p>
 
     <form id="lead" novalidate>
-      <label class="flab" for="tel">Telefon</label>
+      <label class="flab" for="jmeno">Jméno</label>
+      <input type="text" id="jmeno" name="jmeno" autocomplete="given-name"
+             placeholder="Jak ti mám říkat" required>
+
+      <label class="flab" for="tel" style="margin-top:14px">Telefon</label>
       <input type="tel" id="tel" name="tel" inputmode="tel" autocomplete="tel"
              placeholder="+420 777 123 456" required>
 
@@ -330,6 +334,7 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw6FqIDHtF_mpmh9wuoMM0PJ
 (function(){
   var f = document.getElementById('lead');
   if (!f) return;
+  var jmeno = document.getElementById('jmeno');
   var tel = document.getElementById('tel');
   var ok  = document.getElementById('souhlas');
   var btn = document.getElementById('send');
@@ -342,8 +347,17 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw6FqIDHtF_mpmh9wuoMM0PJ
 
   f.addEventListener('submit', function(e){
     e.preventDefault();
+    var jm = jmeno.value.trim();
     var cislo = tel.value.replace(/\s+/g,'');
     var jenCislice = cislo.replace(/^\+/,'');
+
+    if (jm.length < 2) {
+      jmeno.setAttribute('aria-invalid','true');
+      say('Napiš mi prosím jméno, ať vím, komu píšu.', true);
+      jmeno.focus();
+      return;
+    }
+    jmeno.removeAttribute('aria-invalid');
 
     if (jenCislice.length < 9 || /[^0-9]/.test(jenCislice)) {
       tel.setAttribute('aria-invalid','true');
@@ -382,6 +396,7 @@ var ENDPOINT = 'https://script.google.com/macros/s/AKfycbw6FqIDHtF_mpmh9wuoMM0PJ
     }
 
     var body = new URLSearchParams({
+      jmeno:     jm,
       tel:       cislo,
       status:    vybrano('status'),
       karence:   vybrano('karence'),
